@@ -1,0 +1,13 @@
+[build]
+# Build using cargo and target wasm32-unknown-unknown
+target = "index.html"
+dist = "dist"
+
+[tools]
+# Ensure wasm-opt is enabled in release builds
+wasm_opt = "version_116"
+
+[serve]
+# Trunk serve configuration
+port = 8080
+open = false
