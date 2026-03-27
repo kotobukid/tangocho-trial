@@ -22,7 +22,16 @@ public_url = "/tangocho/"
 ```bash
 trunk build --release --public-url /tangocho/
 ```
-現在はルートパス前提で設定されています。
+現在は `tangocho-trial` リポジトリ名に合わせて設定されています。
+```toml
+[build]
+public_url = "/tangocho-trial/"
+```
+または
+```bash
+trunk build --release --public-url /tangocho-trial/
+```
+GitHub Pages の URL が `https://<user>.github.io/<repo>/` の形式になるため、この `/repo/` 部分を `public_url` に指定しないと、JS や WASM ファイルの読み込みが 404 になります。
 
 ### ブランチ運用と `dist/` の扱い
 GitHub Pages へのデプロイには、主に2つの方法があります。

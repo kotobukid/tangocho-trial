@@ -2,6 +2,7 @@
 # Build using cargo and target wasm32-unknown-unknown
 target = "index.html"
 dist = "dist"
+public_url = "/tangocho-trial/"
 
 [tools]
 # Ensure wasm-opt is enabled in release builds

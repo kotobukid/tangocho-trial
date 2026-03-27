@@ -38,7 +38,7 @@ jobs:
       - name: Build with Trunk
         run: |
           cd lab-leptos-trunk
-          trunk build --release
+          trunk build --release --public-url /tangocho-trial/
 
       - name: Deploy to GitHub Pages
         uses: peaceiris/actions-gh-pages@v4
