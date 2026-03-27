@@ -358,10 +358,11 @@ Cookie方式の場合は `SameSite=None; Secure; HttpOnly` が必須（クロス
 
 ## 未決・今後の検討事項
 
+- [x] trunk + Workboxの統合方法の確定（trunkによるビルド・GitHub Pagesデプロイは検証済み）
+- [ ] Workbox / Service Worker によるオフライン対応（lab-pwa-workboxにて検証予定）
 - [ ] pgvectorを使った推薦ロジックの詳細設計
 - [ ] APIエンドポイント設計（RESTのルール）
 - [ ] 学習ロジック（SRS: 間隔反復）の導入検討
-- [ ] trunk + Workboxの統合方法の確定
 - [ ] Background Syncの導入（オフライン回答対応）
 - [ ] gloo-net vs web-sys直叩きの最終決定
 - [ ] APIキー・パーミッション設計（将来）
