@@ -1,2 +1,9 @@
 [workspace]
-members = []
+resolver = "3"
+members = [
+    "lab-api-axum",
+    "lab-db-sqlx",
+    "lab-leptos-trunk",
+    "lab-pwa-workbox",
+    "lab-wasm-fetch",
+]
