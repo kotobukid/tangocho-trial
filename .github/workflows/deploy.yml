@@ -1,0 +1,43 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches:
+      - '*pub*'
+    tags:
+      - '*pub*'
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Rust Cache
+        uses: Swatinem/rust-cache@v2
+
+      - name: Install Trunk
+        run: |
+          # バイナリがなければダウンロード（キャッシュを効かせるため /usr/local/bin ではなくワークスペース内を検討）
+          if ! command -v trunk &> /dev/null; then
+            wget -qO- https://github.com/trunk-rs/trunk/releases/latest/download/trunk-x86_64-unknown-linux-gnu.tar.gz | tar -xzf-
+            sudo mv trunk /usr/local/bin/
+          fi
+
+      - name: Build with Trunk
+        run: |
+          cd lab-leptos-trunk
+          trunk build --release
+
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
+        if: contains(github.ref, 'pub')
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./lab-leptos-trunk/dist

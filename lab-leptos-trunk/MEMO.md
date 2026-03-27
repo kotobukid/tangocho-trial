@@ -28,7 +28,9 @@ trunk build --release --public-url /tangocho/
 GitHub Pages へのデプロイには、主に2つの方法があります。
 
 1. **GitHub Actions を使う場合 (推奨)**
-   - `main` ブランチにプッシュすると、GitHub Actions が `trunk build` を実行し、生成された `dist/` を `gh-pages` ブランチに自動デプロイするように設定します。
+   - ブランチ名やタグ名に `pub` を含む場合にのみ自動ビルド・デプロイが走るように設定しています (`.github/workflows/deploy.yml`)。
+   - 資源節約のため、`Swatinem/rust-cache` を導入して依存関係のビルド結果をキャッシュするようにしました。
+   - `trunk build --release` を実行し、生成された `dist/` を `gh-pages` ブランチに自動デプロイします。
    - この場合、`.gitignore` で `dist` は常に無視して構いません（リポジトリを汚さずに済みます）。
 
 2. **手動で `gh-pages` ブランチにコミットする場合**
