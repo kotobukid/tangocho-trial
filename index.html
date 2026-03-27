@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab Leptos Trunk</title>
+    
+<script type="module">
+import init, * as bindings from '/lab-leptos-trunk-ef58ae4bb92d27ad.js';
+const wasm = await init({ module_or_path: '/lab-leptos-trunk-ef58ae4bb92d27ad_bg.wasm' });
+
+
+window.wasmBindings = bindings;
+
+
+dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
+
+</script>
+<link rel="modulepreload" href="/lab-leptos-trunk-ef58ae4bb92d27ad.js" crossorigin="anonymous" integrity="sha384-T71bbosVL4u1LqCSsTbfsyRDQ2g88Wi/fhcg6DH5NWtADmS6uWy4WYaqlSnMRpjf"><link rel="preload" href="/lab-leptos-trunk-ef58ae4bb92d27ad_bg.wasm" crossorigin="anonymous" integrity="sha384-0yNiii4oa6KtJdghECYc8aWFhCmH06fRTmIf7+/+YJrf61epHh9jdMQZXTrSdnfH" as="fetch" type="application/wasm"></head>
+<body>
+</body>
+</html>
