@@ -2,13 +2,20 @@ use leptos::prelude::*;
 use gloo_storage::{LocalStorage, Storage};
 use serde::{Deserialize, Serialize};
 use wasm_bindgen::prelude::*;
-use web_sys::{IdbDatabase, IdbOpenDbRequest, IdbTransactionMode};
+use web_sys::{IdbDatabase, IdbOpenDbRequest, IdbTransactionMode, IdbCursorWithValue};
 use wasm_bindgen_futures::{JsFuture, spawn_local};
+use gloo_net::http::Request;
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 struct Todo {
     id: usize,
     task: String,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+struct Post {
+    id: usize,
+    title: String,
 }
 
 fn request_to_promise(request: IdbOpenDbRequest) -> js_sys::Promise {
@@ -55,8 +62,43 @@ async fn save_todo_db(todo: Todo) -> Result<(), JsValue> {
     Ok(())
 }
 
+async fn fetch_posts() -> Result<Vec<Post>, JsValue> {
+    let response = Request::get("https://jsonplaceholder.typicode.com/posts?_limit=3")
+        .send()
+        .await
+        .map_err(|e| JsValue::from_str(&e.to_string()))?;
+    
+    let posts = response.json::<Vec<Post>>()
+        .await
+        .map_err(|e| JsValue::from_str(&e.to_string()))?;
+    
+    Ok(posts)
+}
+
 #[component]
 fn App() -> impl IntoView {
+    // --- API Fetch: Network First Test ---
+    let (posts, set_posts) = signal(Vec::<Post>::new());
+    let fetch_action = move || {
+        spawn_local(async move {
+            web_sys::console::log_1(&JsValue::from_str("Fetching posts..."));
+            match fetch_posts().await {
+                Ok(data) => {
+                    web_sys::console::log_1(&JsValue::from_str(&format!("Fetched {} posts", data.len())));
+                    set_posts.set(data);
+                },
+                Err(e) => {
+                    web_sys::console::error_1(&e);
+                    web_sys::console::log_1(&JsValue::from_str("Fetch failed. Check if offline and if cache exists."));
+                }
+            }
+        });
+    };
+
+    // 初回マウント時に自動取得（キャッシュ動作の確認用）
+    Effect::new(move |_| {
+        fetch_action();
+    });
     // --- LocalStorage: Click count ---
     let (count, set_count) = signal(
         LocalStorage::get::<i32>("click_count").unwrap_or(0)
@@ -110,11 +152,26 @@ fn App() -> impl IntoView {
 
     view! {
         <main>
-            <h1>"Lab: PWA + Storage"</h1>
-            <p>"オフライン環境でのデータ永続性を検証しています。"</p>
-            
+            <h1>"Lab: PWA + Storage + API"</h1>
+            <p>"オフライン環境でのデータ永続性と API キャッシュを検証しています。"</p>
+
             <section>
-                <h2>"1. LocalStorage (Click Count)"</h2>
+                <h2>"1. API Fetch (Network First)"</h2>
+                <p>"外部 API からデータを取得します。Service Worker によりキャッシュされます。"</p>
+                <button on:click=move |_| fetch_action()>"Fetch Posts"</button>
+                <ul>
+                    <For
+                        each=move || posts.get()
+                        key=|post| post.id
+                        children=|post| view! { <li>{post.title}</li> }
+                    />
+                </ul>
+            </section>
+
+            <hr />
+
+            <section>
+                <h2>"2. LocalStorage (Click Count)"</h2>
                 <p>"数値を保存します。リロードしても維持されます。"</p>
                 <div>
                     <button

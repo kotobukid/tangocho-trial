@@ -268,9 +268,9 @@ pg_cronが使えない場合は `tokio::spawn` + `sleep` でバックグラウ�
 
 | リソース | 戦略 | 理由 |
 |---|---|---|
-| WASM・JS・CSS | Cache First | 更新頻度低、オフライン必須 |
+| WASM・JS・CSS | Cache First (Precache) | 更新頻度低、オフライン必須 |
 | 問題セット一覧 | Network First | 新着が反映されてほしい |
-| 問題の中身（回答用） | Stale While Revalidate | 即座に表示しつつバックグラウンド更新 |
+| 問題の中身（回答用） | Stale While Revalidate | 即座に表示しつつバックグラウンド更新。オフライン時の表示崩れを防ぐ |
 | 回答ログのPOST | Background Sync | オフライン時に一時保存→復帰後に送信 |
 
 ### Workboxによる自動化

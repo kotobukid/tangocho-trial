@@ -26,7 +26,11 @@ web-sys = { version = "0.3", features = [
     "IdbTransactionMode",
     "Event",
     "IdbVersionChangeEvent",
+    "IdbKeyRange",
+    "IdbCursor",
+    "IdbCursorWithValue",
 ] }
+gloo-net = "0.6"
 
 [profile.release]
 opt-level = "z"
