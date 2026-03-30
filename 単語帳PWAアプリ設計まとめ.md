@@ -277,13 +277,20 @@ pg_cronが使えない場合は `tokio::spawn` + `sleep` でバックグラウ�
 
 素のService Workerは**バージョン管理が地獄**（キャッシュ名を手動で変える、ファイルリストを全列挙するなど）。Workboxを使うとビルド時に自動解決できる。
 
+`lab-pwa-workbox` クレートでの検証により、以下の構成が安定して動作することが確認された：
+1. **Trunk + Workbox CLI**: `Trunk.toml` の `post_build` フックで `injectManifest` を実行。
+2. **CDN版ライブラリ**: `sw.js` 内で `importScripts` を使用して Workbox を読み込む（ESモジュールの評価エラー回避）。
+3. **安全なコンテキスト**: スマホ検証時は `adb` による Port Forwarding を利用し、`localhost` としてアクセスする。
+
 ```javascript
-// sw.js（Workbox使用）
-import { precacheAndRoute } from 'workbox-precaching';
-import { NetworkFirst, CacheFirst, StaleWhileRevalidate } from 'workbox-strategies';
+// sw.js（検証済み構成）
+importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.0.0/workbox-sw.js');
+const { precacheAndRoute } = workbox.precaching;
+const { registerRoute } = workbox.routing;
+const { NetworkFirst } = workbox.strategies;
 
 // trunkビルド時にファイルリスト＋ハッシュを自動注入
-precacheAndRoute(self.__WB_MANIFEST);
+precacheAndRoute(self.__WB_MANIFEST || []);
 
 // APIはNetwork First
 registerRoute(
@@ -292,7 +299,7 @@ registerRoute(
 );
 ```
 
-`trunk` との統合は `trunk-plugin-workbox`（またはビルド後スクリプト）で対応。ハッシュ付きファイル名の管理・古いキャッシュの自動削除が不要になる。
+`trunk serve` 時には `dist/sw.js` がクリーンアップで消える可能性があるため、開発時は `trunk build` + 手動 `injectManifest` + 別途サーバー（Python等）でのホストが確実。
 
 ### プッシュ通知
 
@@ -359,12 +366,13 @@ Cookie方式の場合は `SameSite=None; Secure; HttpOnly` が必須（クロス
 ## 未決・今後の検討事項
 
 - [x] trunk + Workboxの統合方法の確定（trunkによるビルド・GitHub Pagesデプロイは検証済み）
-- [ ] Workbox / Service Worker によるオフライン対応（lab-pwa-workboxにて検証予定）
+- [x] Workbox / Service Worker によるオフライン対応（lab-pwa-workboxにて検証済み）
+- [x] IndexedDB / Web Storage を使ったオフラインデータ保存の検証（LocalStorageおよびweb-sysによるIndexedDBの永続化を実証済み）
 - [ ] pgvectorを使った推薦ロジックの詳細設計
 - [ ] APIエンドポイント設計（RESTのルール）
 - [ ] 学習ロジック（SRS: 間隔反復）の導入検討
 - [ ] Background Syncの導入（オフライン回答対応）
-- [ ] gloo-net vs web-sys直叩きの最終決定
+- [x] gloo-net vs web-sys直叩きの最終決定（ボイラープレート削減のため `gloo-net` を優先）
 - [ ] APIキー・パーミッション設計（将来）
 - [ ] グループ機能の詳細仕様
 - [ ] push_subscriptionsテーブルの詳細設計
