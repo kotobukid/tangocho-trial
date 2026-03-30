@@ -23,7 +23,7 @@
 | バックエンド | Axum | REST API |
 | DB | PostgreSQL + pgvector | 類似問題検索・推薦 |
 | 認証 | JWT（Cookie or Authorizationヘッダー） | APIキーは後回し |
-| インフラ | VPS（メモリ1GB、他アプリと同居） + Nginx | |
+| インフラ | VPS / Podman (pgvector:pg16) | .env による一元管理 |
 
 ### フロントエンドの依存クレート（参考）
 
@@ -106,32 +106,30 @@ APIキー（将来用・後回し）
 
 ---
 
-### 問題の多態性（別テーブル方式）
+### 問題の多態性（別テーブル方式：検証済み）
 
 ```sql
--- 親テーブル（共通部分）
-問題
-  id
-  問題セットID   FK
-  種別           ENUM('multiple_choice', 'true_false', 'fill_in_blank')
-  問題文         TEXT
-  解説           TEXT
-  順番           INT    -- 編集画面用（回答時はランダマイズ）
-  作成日 / 更新日
+-- 親テーブル（共通部分）: questions
+  id             UUID    PK
+  question_type  ENUM    ('multiple_choice', 'true_false', 'fill_in_blank')
+  text           TEXT
+  explanation    TEXT
+  created_at / updated_at
 
--- 4択 / ○✕ 兼用（選択肢の数が違うだけで構造は同じ）
-問題_選択肢
-  問題ID         FK (1対1)
-  選択肢A / B / C / D  TEXT   -- ○✕の場合はA=○, B=✕、C/Dはnull
-  正答           ENUM('A','B','C','D')
+-- 4択 / ○✕ 兼用: question_choices
+  question_id    UUID    PK & FK (1対1)
+  choice_a / b / c / d   TEXT
+  correct_choice CHAR(1) ('A'〜'D')
 
--- 穴埋め専用
-問題_穴埋め
-  問題ID         FK (1対多)
-  穴の識別子     TEXT   -- {{1}}, {{2}} など
-  正答テキスト   TEXT
-  順番           INT
+-- 穴埋め専用: question_fill_in_blanks
+  id             UUID    PK
+  question_id    UUID    FK (1対多)
+  blank_identifier TEXT  -- {{1}} など
+  correct_answer TEXT
+  display_order  INT
 ```
+
+Rust 側では `serde(flatten)` を用いて、`QuestionContent` enum を `Question` 構造体にフラットに埋め込むことで、API レスポンスを統一しています（`lab-db-sqlx` にて検証済み）。
 
 ### APIレスポンスのイメージ（混在リスト）
 
@@ -369,7 +367,8 @@ Cookie方式の場合は `SameSite=None; Secure; HttpOnly` が必須（クロス
 - [x] Workbox / Service Worker によるオフライン対応（lab-pwa-workboxにて検証済み）
 - [x] IndexedDB / Web Storage を使ったオフラインデータ保存の検証（LocalStorageおよびweb-sysによるIndexedDBの永続化を実証済み）
 - [x] PWA インストール要件のクリア（manifest, maskable アイコン, service worker の連携確認済み）
-- [ ] pgvectorを使った推薦ロジックの詳細設計
+- [x] 問題の多態性（4択・○✕・穴埋め）の実装検証（lab-db-sqlxにて検証済み）
+- [x] pgvectorを使った推薦ロジックの基盤検証（lab-db-sqlxにてベクトル検索の動作を確認）
 - [ ] APIエンドポイント設計（RESTのルール）
 - [ ] 学習ロジック（SRS: 間隔反復）の導入検討
 - [ ] Background Syncの導入（オフライン回答対応）
@@ -385,8 +384,9 @@ Claude Codeへの引き継ぎにあたり、まず動くものを作るための
 ### 含める
 
 - Axum APIサーバー（基本的なCRUD）
-- PostgreSQLスキーマ（ユーザー・問題セット・問題・回答ログ）
-- 問題種別：4択・穴埋め・○✕の3種
+- PostgreSQLスキーマ（ユーザー・問題セット・問題・回答ログ）: **検証済み**
+- 問題種別：4択・穴埋め・○✕の3種: **検証済み**
+- pgvector によるベクトル検索の基盤: **検証済み**
 - Leptos SPA（CSR）：問題セット一覧・回答画面
 - JWT認証（Authorizationヘッダー方式）
 - CORS設定
