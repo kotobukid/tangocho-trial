@@ -368,6 +368,7 @@ Cookie方式の場合は `SameSite=None; Secure; HttpOnly` が必須（クロス
 - [x] trunk + Workboxの統合方法の確定（trunkによるビルド・GitHub Pagesデプロイは検証済み）
 - [x] Workbox / Service Worker によるオフライン対応（lab-pwa-workboxにて検証済み）
 - [x] IndexedDB / Web Storage を使ったオフラインデータ保存の検証（LocalStorageおよびweb-sysによるIndexedDBの永続化を実証済み）
+- [x] PWA インストール要件のクリア（manifest, maskable アイコン, service worker の連携確認済み）
 - [ ] pgvectorを使った推薦ロジックの詳細設計
 - [ ] APIエンドポイント設計（RESTのルール）
 - [ ] 学習ロジック（SRS: 間隔反復）の導入検討
