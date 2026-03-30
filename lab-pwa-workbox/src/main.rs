@@ -6,6 +6,12 @@ use web_sys::{IdbDatabase, IdbOpenDbRequest, IdbTransactionMode, IdbCursorWithVa
 use wasm_bindgen_futures::{JsFuture, spawn_local};
 use gloo_net::http::Request;
 
+#[wasm_bindgen]
+extern "C" {
+    #[wasm_bindgen(js_namespace = console)]
+    fn log(s: &str);
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 struct Todo {
     id: usize,
